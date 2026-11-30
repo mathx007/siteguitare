@@ -1711,6 +1711,15 @@
     else if (!guest) { ui.login.show = true; render(); }
     if (/access_token|error_description/.test(location.hash)) { readHash(); history.replaceState(null, '', location.pathname + '#accueil'); render(); }
   });
+  /* Mesure d'audience anonyme : une visite par appareil et par jour (clé gq-visite, qui ne contient qu'une date).
+     Pas de comptage en développement local, pour les navigateurs pilotés par un programme, ni si le navigateur demande à ne pas être suivi. */
+  (function countVisit() {
+    const k = today(), local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+    if (local || navigator.webdriver || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+    let last = null; try { last = localStorage.getItem('gq-visite'); } catch (e) { return; }
+    if (last === k) return;
+    Cloud.countVisit().then((ok) => { if (ok) { try { localStorage.setItem('gq-visite', k); } catch (e) { /* stockage indisponible */ } } });
+  })();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne non disponible */ });
   window.GQ = { get state() { return st; }, ui, missionsFor, onMicNote, render, bossState, facts, passSong, songStep, ACT };
 })();

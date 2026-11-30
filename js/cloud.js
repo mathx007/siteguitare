@@ -64,5 +64,12 @@ const Cloud = (() => {
     subs.forEach((f) => { try { f(null, 'SIGNED_OUT'); } catch (e) { /* écouteur en erreur */ } });
   }
 
-  return { init, sendLink, signOut, load, save, deleteAccount, onChange: (f) => subs.push(f), get user() { return user; }, get available() { return !!client(); } };
+  /* Mesure d'audience anonyme : ajoute 1 au compteur du jour (fonction compter_visite). Aucun identifiant n'est envoyé. */
+  async function countVisit() {
+    const c = client();
+    if (!c) return false;
+    try { const { error } = await c.rpc('compter_visite'); return !error; } catch (e) { return false; }
+  }
+
+  return { init, sendLink, signOut, load, save, deleteAccount, countVisit, onChange: (f) => subs.push(f), get user() { return user; }, get available() { return !!client(); } };
 })();

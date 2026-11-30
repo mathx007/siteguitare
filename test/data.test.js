@@ -35,3 +35,10 @@ test('chaque exercice de vitesse a son guide « Comment bien faire l\'exo », co
     assert.ok(g.errors.length >= 3 && g.errors.every((e) => e.length === 2 && e[0] && e[1]), `${id}.errors`);
   }
 });
+test('chaque clé enregistrée dans le navigateur figure dans le tableau de cookies.html (RGPD)', () => {
+  const app = fs.readFileSync(__dirname + '/../js/app.js', 'utf8'), cookies = fs.readFileSync(__dirname + '/../cookies.html', 'utf8');
+  const keys = new Set([...app.matchAll(/localStorage\.setItem\('([^']+)'/g)].map((m) => m[1]));
+  for (const m of app.matchAll(/\b(LS(?:_[A-Z]+)?) = '([^']+)'/g)) keys.add(m[2]);
+  assert.ok(keys.size >= 4, 'clés introuvables : ' + [...keys].join(', '));
+  for (const k of keys) assert.ok(cookies.includes(`<code>${k}</code>`), `${k} absent de cookies.html`);
+});
