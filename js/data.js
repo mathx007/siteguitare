@@ -623,9 +623,9 @@ const PROJET = {
   target: 127,
   fiche: [
     ['Accordage', 'Standard : Mi La Ré Sol Si Mi.'],
-    ['Capo', 'Case 4, comme dans la vidéo. Pour jouer avec le disque, mets-le en case 2 : les doigtés ne changent pas.'],
-    ['Tonalité', 'Formes de Mi mineur. Capo en case 4, ça sonne en Sol dièse mineur ; le disque est en Fa dièse mineur.'],
-    ['Tempo', 'Environ 127 battements par minute sur le disque, joué de façon souple. C\'est la cible par défaut, modifiable plus bas.'],
+    ['Capo', 'Case 2, comme dans la vidéo et sur l\'enregistrement original : tu peux jouer par-dessus l\'un ou l\'autre.'],
+    ['Tonalité', 'Formes de Mi mineur. Avec le capo en case 2, ça sonne en Fa dièse mineur, la tonalité de Colter Wall.'],
+    ['Tempo', 'Environ 127 battements par minute sur l\'enregistrement original, joué de façon souple. C\'est la cible par défaut, modifiable plus bas.'],
     ['Main droite', 'Aux doigts. Le pouce prend les basses (cordes de Mi grave, La et Ré), les autres doigts les cordes aiguës. Un onglet de pouce est possible, pas obligatoire.'],
     ['Style', 'Folk et country-blues : basse régulière au pouce, petits tirés « faux » qui désaccordent la note, accords grattés aux fins de phrase.'],
   ],
@@ -670,14 +670,14 @@ const PROJET = {
     'Un jour sans guitare par semaine, ça va. Deux jours de suite, la main oublie.',
   ],
   weeks: [
-    { t: 'Mise en place', pct: 50, goal: 'Les accords, le capo et le pouce indépendant.', tasks: ['Accorder, poser le capo en case 4 et regarder la vidéo jusqu\'à la fin de l\'intro sans jouer', 'Les 5 accords : 1 minute par enchaînement (Mi mineur → Do → La mineur → La 7 → Si 7)', 'Pouce seul sur le motif du couplet, 5 minutes par jour', 'Hammer-on sur Si et petit tiré : 20 de chaque par jour'], test: 'Le couplet deux fois de suite, pouce régulier, sans arrêt.' },
+    { t: 'Mise en place', pct: 50, goal: 'Les accords, le capo et le pouce indépendant.', tasks: ['Accorder, poser le capo en case 2 et regarder la vidéo jusqu\'à la fin de l\'intro sans jouer', 'Les 5 accords : 1 minute par enchaînement (Mi mineur → Do → La mineur → La 7 → Si 7)', 'Pouce seul sur le motif du couplet, 5 minutes par jour', 'Hammer-on sur Si et petit tiré : 20 de chaque par jour'], test: 'Le couplet deux fois de suite, pouce régulier, sans arrêt.' },
     { t: 'Couplet et refrain', pct: 55, goal: 'Le cœur du morceau, joué lentement mais en entier.', tasks: ['Couplet complet, y compris la variante des mesures 25 et 26', 'Refrain : le « boum-tchak » de la ligne 1', 'Refrain : le grattage bas haut bas haut bas bas sur Si 7', 'Enchaîner couplet puis refrain sans s\'arrêter'], test: 'Couplet puis refrain, sans arrêt ni faute, au tempo de la semaine.' },
     { t: 'Intro, lignes 1 et 2', pct: 50, goal: 'Le riff signature, avec ses tirés et son hammer-on.', tasks: ['Ligne 1 mesure par mesure avec la vidéo, puis les 4 mesures enchaînées', 'Le glissé de La 2 vers 3 et la forme de Do', 'Ligne 2 : repérer les deux différences avec la ligne 1', 'Lignes 1 et 2 enchaînées, 5 fois de suite'], test: 'Lignes 1 et 2 trois fois de suite sans faute.' },
     { t: 'Intro, lignes 3 et 4', pct: 50, goal: 'La fin de l\'intro et sa descente en pull-offs.', tasks: ['Ligne 3 : la double note Sol tiré et Si à vide', 'Ligne 4 : Mi mineur, La 7 et Si 7 grattés', 'La descente en pull-offs, seule, 5 minutes par jour', 'L\'intro entière, des mesures 1 à 17'], test: 'L\'intro complète sans faute, deux fois de suite.' },
     { t: 'Breakdown solo', pct: 60, goal: 'Le passage blues et ses tirés au quart de ton.', tasks: ['Le breakdown par blocs de 2 mesures, avec la vidéo', 'Les tirés comparés à la vidéo en vitesse 0,75', 'Breakdown enchaîné après le refrain', 'Révision : intro au tempo de la semaine'], test: 'Refrain puis breakdown sans arrêt, tirés justes.' },
     { t: 'Assemblage', pct: 70, goal: 'Tout le morceau d\'un bout à l\'autre, sans arrêt.', tasks: ['Le morceau entier une fois par jour, même avec des fautes', 'Isoler les 2 transitions qui coincent le plus', 'Le retour avant le refrain enchaîné depuis le couplet', 'Noter tous les tempos propres dans le tableau'], test: 'Le morceau entier sans s\'arrêter, au tempo de la semaine.' },
-    { t: 'Vitesse et son', pct: 90, goal: 'Monter vers le tempo du disque et soigner le son.', tasks: ['Monter de 4 bpm à chaque fois que la règle des trois est validée', 'Équilibrer les volumes : basses régulières, mélodie un peu plus forte', 'S\'enregistrer en entier et noter 3 défauts', 'Corriger les 3 défauts, un par jour'], test: 'Le morceau entier au tempo de la semaine, enregistré et réécouté.' },
-    { t: 'Perfection', pct: 100, goal: 'Le morceau au tempo, sans faute, avec ton propre feeling.', tasks: ['Jouer avec le disque, capo en case 2', 'Jouer avec la reprise d\'Andy, capo en case 4', 'Nuances : couplet plus doux, refrain plus appuyé', 'Trois prises complètes enregistrées, garder la meilleure'], test: 'Trois versions complètes sans faute au tempo cible, dont une avec le disque.' },
+    { t: 'Vitesse et son', pct: 90, goal: 'Monter vers le tempo de l\'original et soigner le son.', tasks: ['Monter de 4 bpm à chaque fois que la règle des trois est validée', 'Équilibrer les volumes : basses régulières, mélodie un peu plus forte', 'S\'enregistrer en entier et noter 3 défauts', 'Corriger les 3 défauts, un par jour'], test: 'Le morceau entier au tempo de la semaine, enregistré et réécouté.' },
+    { t: 'Perfection', pct: 100, goal: 'Le morceau au tempo, sans faute, avec ton propre feeling.', tasks: ['Jouer par-dessus l\'enregistrement original de Colter Wall', 'Jouer par-dessus la reprise d\'Andy', 'Nuances : couplet plus doux, refrain plus appuyé', 'Trois prises complètes enregistrées, garder la meilleure'], test: 'Trois versions complètes sans faute au tempo cible, dont une par-dessus l\'enregistrement original.' },
   ],
 };
 
