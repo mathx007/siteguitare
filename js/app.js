@@ -12,7 +12,7 @@
   const POS_COL = ['#2BC4AE', '#FFC53D', '#FF6B6B', '#6EA8FF', '#F47BE0'];
   /* [id, nom, icône, nom court affiché dans la barre du bas sur téléphone] */
   const TABS = [['accueil', 'Accueil', 'guitar'], ['paliers', 'Paliers', 'chart-increasing'], ['collection', 'Collection', 'card-file-box'], ['trophees', 'Trophées', 'trophy'], ['doc', 'Documentation', 'scroll', 'Docs'], ['progres', 'Progrès', 'sparkles']];
-  const VIEWS = TABS.map((t) => t[0]).concat(['manche', 'oreille']);
+  const VIEWS = TABS.map((t) => t[0]).concat(['manche', 'oreille', 'morceau']);
   /* Miniature Wikimedia en taille standard (500 ou 1280 px), demandée sans cookie ni référent. */
   const commons = (file, w) => {
     const p = ART_PATH[file]; if (!p) return '';
@@ -25,7 +25,7 @@
   /* ---------- État ---------- */
   function fresh() {
     return { v: 2, xp: 0, days: {}, skills: {}, steps: {}, passes: {}, bonus: {}, bpm: {}, ear: { best: {}, total: 0 }, stats: { micClean: 0 },
-      trophies: {}, boss: { current: FIRST_BOSS, defeated: [] }, banner: null, custom: [], img: {}, active: 'hysteria', short: false, noArt: false, best: 0, name: '', updatedAt: 0, syncedUser: null };
+      trophies: {}, boss: { current: FIRST_BOSS, defeated: [] }, banner: null, custom: [], img: {}, active: 'hysteria', short: false, noArt: false, best: 0, name: '', updatedAt: 0, syncedUser: null, projet: { start: '', done: {}, bpm: {}, target: PROJET.target } };
   }
   function normalize(o) {
     if (!o || typeof o !== 'object' || typeof o.days !== 'object') return null;
@@ -45,6 +45,8 @@
     if (!Array.isArray(out.boss.defeated)) out.boss.defeated = [];
     if (!Array.isArray(out.custom)) out.custom = [];
     out.xp = Math.max(0, Number(out.xp) || 0);
+    const pj = o.projet && typeof o.projet === 'object' && !Array.isArray(o.projet) ? o.projet : {};
+    out.projet = { start: typeof pj.start === 'string' && /^d{4}-d{2}-d{2}$/.test(pj.start) ? pj.start : '', done: pj.done && typeof pj.done === 'object' && !Array.isArray(pj.done) ? pj.done : {}, bpm: pj.bpm && typeof pj.bpm === 'object' && !Array.isArray(pj.bpm) ? pj.bpm : {}, target: Number(pj.target) >= 60 && Number(pj.target) <= 200 ? Number(pj.target) : PROJET.target };
     return out;
   }
   const hasProgress = (s) => !!s && (s.xp > 0 || Object.keys(s.days || {}).length > 0);
@@ -644,6 +646,7 @@
       b ? wTile({ act: `data-act="song" data-id="${b.id}"`, icon: b.first ? 'fox' : 'dragon-face', t: `${b.song.t} · ${b.song.a}`, s: `${b.first ? 'Boss final' : 'Boss'} · ${b.hp} PV sur 100`, p: 'Prochain coup : ' + bossHint(b), bar: b.hp, barLabel: 'Points de vie du boss' })
         : wTile({ act: 'data-act="next-boss"', icon: 'crown', t: 'Choisir le prochain boss', s: 'Boss vaincu' }),
       wTile({ attrs: 'role="group" aria-label="Ta semaine"', icon: 'fire', t: `Série de ${s.streak} jour${s.streak > 1 ? 's' : ''}`, s: s.jokerUsed ? 'Jour de pause utilisé cette semaine' : 'Jour de pause disponible cette semaine', extra: wWeek(k, s) }),
+      (() => { const I = pjInfo(); return wTile({ href: '#morceau', icon: 'musical-score', t: `${PROJET.t} · ${PROJET.a}`, s: I.started ? `Morceau du moment · semaine ${I.week + 1} sur 8` : 'Morceau du moment · plan de 8 semaines', p: I.started ? `${I.done} étape${I.done > 1 ? 's' : ''} sur ${PJ_TOTAL}` : 'Analyse, accords, techniques et plan jour par jour', bar: I.started ? I.pct : null, barLabel: 'Avancement du plan' }); })(),
       wTile({ href: '#trophees', icon: lt ? lt.e : 'trophy', t: lt ? lt.n : 'Aucun trophée pour l\'instant', s: lt ? 'Dernier trophée' : 'Termine une séance complète', p: lt ? lt.g : '' })];
     const quick = [['metro', 'stopwatch', 'Métronome', Sound.metro.bpm + ' bpm'], ['tuner', 'microphone', 'Accordeur', MIC_OK ? 'Micro' : 'Micro indisponible'], ['manche', 'world-map', 'Manche', 'Gammes et positions'],
       ['oreille', 'ear', 'Jeu d\'oreille', 'Record : ' + Object.values(st.ear.best || {}).reduce((m, v) => Math.max(m, v), 0)], ['jam', 'game-die', 'Boucle d\'impro', 'La mineur'], ['check', 'bullseye', 'Contrôle de gamme', 'Micro, note par note']]
@@ -1163,6 +1166,7 @@
     const te = todayExo();
     const tile = (id) => `<button type="button" class="gtile${id === te ? ' today' : ''}" data-act="guide" data-id="${id}">${E(guideIcon(id), 40)}<span class="gt-t"><b>${esc(EXOS[id] ? EXOS[id].fun : guideTitle(id))}</b>${EXOS[id] ? `<span class="gt-s">${esc(EXOS[id].t)}</span>` : ''}<span class="gt-p">${esc(GUIDES[id].goal)}</span></span>${id === te ? '<span class="pill">Exercice du jour</span>' : ''}</button>`;
     return `<section class="pagehead"><div><div class="kicker muted">Apprendre</div><h1 class="h1">Documentation</h1><p class="muted">Avant de lancer un exercice : la position des mains, le mouvement étape par étape et les erreurs qui bloquent la progression.</p></div></section>
+      <section class="panel"><h2 class="h3">${E('musical-score', 26)} Morceau du moment</h2><div class="gtiles"><a class="gtile" href="#morceau">${E('guitar', 40)}<span class="gt-t"><b>${esc(PROJET.t)}</b><span class="gt-s">${esc(PROJET.a)} · plan de 8 semaines</span></span></a></div></section>
       <section class="panel"><h2 class="h3">${E('high-voltage', 26)} Exercices de vitesse</h2><div class="gtiles">${EXO_IDS.map(tile).join('')}</div></section>
       <section class="panel"><h2 class="h3">${E('scroll', 26)} Les bases</h2><div class="gtiles">${GUIDE_BASES.map(tile).join('')}</div></section>
       <section class="panel"><h2 class="h3">${E('musical-score', 26)} D'après le livre</h2><p class="small muted">Les conseils de <cite>${esc(BOOK.t)}</cite> (${esc(BOOK.a)}), reformulés avec nos mots. Pour tout le détail, le livre reste la référence.</p><div class="gtiles">${GUIDE_BOOK.map(tile).join('')}</div></section>`;
@@ -1171,7 +1175,73 @@
     const te = todayExo(), art = songById('johnny');
     const tile = (id) => wTile({ act: `data-act="guide" data-id="${id}"`, icon: guideIcon(id), t: EXOS[id] ? EXOS[id].fun : guideTitle(id), s: EXOS[id] ? EXOS[id].t + (id === te ? ' · exercice du jour' : '') : GUIDES[id].kind === 'book' ? 'D\'après le livre' : 'Les bases', p: GUIDES[id].goal, cls: id === te ? 'is-focus' : '' });
     return wBill(art, `<h1>Documentation</h1><p class="w-lede">Avant de lancer un exercice : la position des mains, le mouvement étape par étape et les erreurs qui bloquent la progression.</p>${te ? `<div class="w-acts"><button type="button" class="w-btn w-btn-1" data-act="guide" data-id="${te}">${E(guideIcon(te), 22)}Guide de l'exercice du jour</button></div><p class="w-note">${esc(EXOS[te].fun)} · ${esc(EXOS[te].t)}</p>` : ''}`)
-      + `<div class="w-wall">${wRow('Exercices de vitesse', `${EXO_IDS.length} guides`, EXO_IDS.map(tile))}${wRow('Les bases', '', GUIDE_BASES.map(tile))}${wRow('D\'après le livre', BOOK.t, GUIDE_BOOK.map(tile))}</div>`;
+      + `<div class="w-wall">${wRow('Morceau du moment', 'plan de 8 semaines', [wTile({ href: '#morceau', icon: 'musical-score', t: PROJET.t, s: PROJET.a + ' · guitare seule', p: 'Analyse, accords, techniques et plan jour par jour' })])}${wRow('Exercices de vitesse', `${EXO_IDS.length} guides`, EXO_IDS.map(tile))}${wRow('Les bases', '', GUIDE_BASES.map(tile))}${wRow('D\'après le livre', BOOK.t, GUIDE_BOOK.map(tile))}</div>`;
+  }
+
+  /* ---------- Vue : morceau du moment (plan sur 8 semaines) ---------- */
+  const PJ_TOTAL = PROJET.weeks.reduce((n, w) => n + w.tasks.length + 1, 0);
+  const pjKey = (w, i) => `w${w + 1}${i === 'test' ? 't' : '-' + i}`;
+  function pjInfo() {
+    const p = st.projet, done = Object.keys(p.done).filter((k) => p.done[k]).length;
+    let day = 0, week = 0;
+    if (p.start) { day = Math.max(0, Core.dayNumber(today()) - Core.dayNumber(p.start)); week = Math.min(7, Math.floor(day / 7)); }
+    return { done, pct: Math.round(100 * done / PJ_TOTAL), day, week, started: !!p.start };
+  }
+  const pjBpm = (pct) => Math.round(st.projet.target * pct / 100);
+  /* Diagramme d'accord : cordes verticales (Mi grave à gauche), sillet en haut. */
+  function chordSvg(c) {
+    const xs = (i) => 12 + i * 14, fy = (j) => 22 + j * 18;
+    let g = `<line x1="${xs(0)}" y1="${fy(0)}" x2="${xs(5)}" y2="${fy(0)}" stroke="currentColor" stroke-width="4"/>`;
+    for (let j = 1; j <= 4; j++) g += `<line x1="${xs(0)}" y1="${fy(j)}" x2="${xs(5)}" y2="${fy(j)}" stroke="currentColor" stroke-opacity=".45"/>`;
+    for (let i = 0; i < 6; i++) {
+      g += `<line x1="${xs(i)}" y1="${fy(0)}" x2="${xs(i)}" y2="${fy(4)}" stroke="currentColor" stroke-opacity=".7"/>`;
+      const f = c.f[i];
+      if (f === 'x') g += `<text x="${xs(i)}" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">×</text>`;
+      else if (f === '0') g += `<circle cx="${xs(i)}" cy="11" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+      else g += `<circle cx="${xs(i)}" cy="${fy(Number(f)) - 9}" r="5.5" fill="var(--pj-dot)"/>`;
+    }
+    const desc = c.f.split('').map((f, i) => `${Core.STRING_FR[i]} ${f === 'x' ? 'non jouée' : f === '0' ? 'à vide' : 'case ' + f}`).join(', ');
+    return `<svg class="pj-chord" viewBox="0 0 94 100" width="94" height="100" role="img" aria-label="${esc(c.n)} : ${esc(desc)}">${g}</svg>`;
+  }
+  function viewMorceau() {
+    const P = PROJET, p = st.projet, I = pjInfo(), wsel = ui.pjWeek == null ? I.week : ui.pjWeek, W = P.weeks[wsel];
+    const ext = (url, label, cls) => `<a class="btn${cls ? ' ' + cls : ''}" href="${url}" target="_blank" rel="noopener noreferrer">${label}<span class="sr-only"> (YouTube, nouvel onglet)</span></a>`;
+    const plan = I.started
+      ? `<div class="row between"><p><b class="num">Jour ${Math.min(I.day + 1, 56)} sur 56</b> · semaine ${I.week + 1} sur 8${I.day >= 56 ? ' · plan terminé, garde le rythme pour l\'entretenir' : ''}</p><span class="pill num">${I.done} / ${PJ_TOTAL} étapes</span></div>
+        <div class="hp pj-bar" role="progressbar" aria-label="Avancement du plan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${I.pct}"><i style="width:${I.pct}%"></i></div>
+        <div class="row"><label for="pj-start" class="small">Début du plan</label><input id="pj-start" type="date" data-change="pj-start" value="${esc(p.start)}" max="${today()}"></div>`
+      : `<p>Le plan dure 8 semaines, à raison de 20 à 30 minutes par jour. Le compteur démarre le jour où tu le lances.</p><div><button class="btn" data-act="pj-start">${E('rocket', 22)} Commencer le plan aujourd'hui</button></div>`;
+    const fiche = `<dl class="pj-fiche">${P.fiche.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+    const chords = P.chords.map((c) => `<li class="pj-ch">${chordSvg(c)}<div><b>${esc(c.n)} <span class="muted">(${esc(c.s)})</span></b><p class="small">${esc(c.tip)}</p></div></li>`).join('');
+    const techs = P.techniques.map((t) => `<li class="pj-tech">${E(t.e, 32)}<div><h3 class="h4">${esc(t.n)}</h3><p class="small">${esc(t.how)}</p><p class="small"><b>Exercice :</b> ${esc(t.drill)}</p></div></li>`).join('');
+    const secs = P.sections.map((s) => {
+      const v = Number(p.bpm[s.id]) || 0, pc = Math.min(100, Math.round(100 * v / p.target));
+      return `<li class="pj-sec"><div class="pj-sec-h"><h3 class="h4">${esc(s.n)}</h3><span class="small muted">${esc(s.m)}</span><span class="pj-diff" aria-label="Difficulté ${s.d} sur 5">${'●'.repeat(s.d)}<span class="pj-off">${'●'.repeat(5 - s.d)}</span></span></div>
+        <p class="small">${esc(s.what)}</p><p class="small"><b>Piège :</b> ${esc(s.trap)}</p>
+        <div class="row pj-tempo"><label for="pj-bpm-${s.id}" class="small">Tempo propre atteint</label><input id="pj-bpm-${s.id}" type="number" inputmode="numeric" min="30" max="240" step="1" placeholder="bpm" value="${v || ''}" data-change="pj-bpm" data-id="${s.id}"><span class="small num">${v ? pc + ' % de la cible' : 'pas encore noté'}</span></div>
+        <div class="hp pj-bar sm" role="progressbar" aria-label="${esc(s.n)} : tempo atteint par rapport à la cible" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div></li>`;
+    }).join('');
+    const chips = P.weeks.map((w, i) => {
+      const n = w.tasks.filter((_, j) => p.done[pjKey(i, j)]).length + (p.done[pjKey(i, 'test')] ? 1 : 0), all = n === w.tasks.length + 1;
+      return `<button class="chip${i === wsel ? ' on' : ''}" data-act="pj-week" data-v="${i}" aria-pressed="${i === wsel}">${all ? E('check-mark-button', 16) : ''}S${i + 1}<span class="sr-only"> : ${esc(w.t)}${i === I.week && I.started ? ', semaine en cours' : ''}${all ? ', terminée' : ''}</span></button>`;
+    }).join('');
+    const box = (key, label, cls) => `<li><label class="pj-task${cls ? ' ' + cls : ''}"><input type="checkbox" data-change="pj-task" data-id="${key}"${p.done[key] ? ' checked' : ''}><span>${label}</span></label></li>`;
+    const bpm = pjBpm(W.pct);
+    const week = `<div class="pj-week"><div class="row between"><div><div class="kicker muted">Semaine ${wsel + 1} sur 8${wsel === I.week && I.started ? ' · en cours' : ''}</div><h3 class="h3">${esc(W.t)}</h3><p class="small">${esc(W.goal)}</p></div>
+        <button class="btn ghost sm" data-act="pj-metro" data-v="${bpm}">${E('stopwatch', 20)} Métronome à <span class="num">${bpm}</span> bpm</button></div>
+      <p class="small muted">Tempo de la semaine : ${W.pct} % de la cible (${p.target} bpm).</p>
+      <ul class="pj-tasks">${W.tasks.map((t, j) => box(pjKey(wsel, j), esc(t))).join('')}${box(pjKey(wsel, 'test'), `<b>Test de fin de semaine :</b> ${esc(W.test)}`, 'test')}</ul></div>`;
+    return `<section class="pagehead"><div><div class="kicker muted">Morceau du moment · ${esc(P.a)}</div><h1 class="h1">${esc(P.t)}</h1><p class="muted">Album ${esc(P.album)}. Objectif : le jouer à la perfection en 8 semaines, guitare seule, dans la version de la leçon d'${esc(P.video.by)}.</p></div>
+        <div class="row">${ext(P.video.url, `${ICON_PLAY} Leçon d'${esc(P.video.by)}`)}${ext(P.cover, 'Sa reprise en entier', 'ghost')}</div></section>
+      <section class="panel"><h2 class="h3">${E('spiral-calendar', 26)} Ton plan</h2>${plan}</section>
+      <section class="panel"><h2 class="h3">${E('chart-increasing', 26)} Plan sur 8 semaines</h2><div class="chips" role="group" aria-label="Choisir la semaine">${chips}</div>${week}
+        <details class="pj-more"><summary class="small strong">Ta séance type de 20 à 30 minutes</summary><ol class="pj-routine">${P.routine.map(([d, t]) => `<li><b class="num">${esc(d)}</b> ${esc(t)}</li>`).join('')}</ol></details>
+        <details class="pj-more"><summary class="small strong">Les règles pour viser la perfection</summary><ul class="pj-rules">${P.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></details></section>
+      <section class="panel"><h2 class="h3">${E('scroll', 26)} Fiche du morceau</h2>${fiche}<p class="small muted">La leçon montre la tablature à l'écran, note par note. Andy Hillier vend la version imprimable sur son Patreon ; ici, on décrit les passages avec nos mots, sans la recopier.</p></section>
+      <section class="panel"><h2 class="h3">${E('guitar', 26)} Les accords</h2><ul class="pj-chords">${chords}</ul></section>
+      <section class="panel"><h2 class="h3">${E('hammer', 26)} Les techniques à travailler</h2><ul class="pj-techs">${techs}</ul></section>
+      <section class="panel"><div class="row between"><h2 class="h3">${E('musical-score', 26)} Les sections, dans l'ordre de la vidéo</h2><div class="row"><label for="pj-target" class="small">Tempo cible</label><input id="pj-target" type="number" inputmode="numeric" min="60" max="200" step="1" value="${p.target}" data-change="pj-target"><span class="small">bpm</span></div></div>
+        <ol class="pj-secs">${secs}</ol></section>`;
   }
 
   /* ---------- Modales ---------- */
@@ -1373,7 +1443,7 @@
     /* Mode sombre : Accueil, Collection, Paliers et Trophées en « Mur de cartes » ; Progrès bascule lui-même ; Manche et Oreille gardent leur mise en page. */
     /* Sombre : Mur sur Accueil, Paliers et Docs. Clair : Mur sur l'Accueil seulement. */
     const wall = isDark() ? { accueil: wallAccueil, paliers: wallPaliers, doc: wallDoc } : { accueil: wallAccueil }; /* Collection et Trophées : même mise en page dans les deux modes */
-    const v = wall[ui.tab] || { accueil: viewAccueil, paliers: viewPaliers, collection: viewCollection, trophees: viewTrophees, doc: viewDoc, progres: viewProgres, manche: viewManche, oreille: viewOreille }[ui.tab] || viewAccueil;
+    const v = wall[ui.tab] || { accueil: viewAccueil, paliers: viewPaliers, collection: viewCollection, trophees: viewTrophees, doc: viewDoc, progres: viewProgres, manche: viewManche, oreille: viewOreille, morceau: viewMorceau }[ui.tab] || viewAccueil;
     const el = $('#view'), a = document.activeElement;
     /* Après un rafraîchissement, le focus clavier revient sur la même commande (menu, puce, bouton). */
     let sel = null;
@@ -1547,6 +1617,9 @@
     coltab(d) { ui.colTab = d.v; ui.flipped = null; render(); },
     rar(d) { ui.rar = d.v; ui.flipped = null; render(); },
     tro(d) { const fromList = document.activeElement && document.activeElement.matches && document.activeElement.matches('.vt-chip, .vt-tro'); ui.troSel = d.id; renderView(); if (fromList) { const b = document.querySelector(`.vt-scene:not(.is-3d) .vt-tro[data-id="${CSS.escape(d.id)}"], .vt-chip[data-id="${CSS.escape(d.id)}"]`); if (b) b.focus({ preventScroll: true }); } },
+    'pj-start'() { st.projet.start = today(); ui.pjWeek = null; save(); render(); setTimeout(() => { const t = $('#pj-start'); if (t) t.focus(); }, 0); },
+    'pj-week'(d) { ui.pjWeek = Number(d.v); renderView(); },
+    'pj-metro'(d) { Sound.ac(); Sound.metro.bpm = Math.max(40, Math.min(240, Number(d.v))); ui.dock = true; render(); },
     'owned-only'() { ui.ownedOnly = !ui.ownedOnly; ui.flipped = null; render(); },
     preview() { ui.preview = !ui.preview; render(); },
     quick(d) {
@@ -1666,6 +1739,10 @@
   document.addEventListener('change', async (ev) => {
     const k = ev.target.dataset && ev.target.dataset.change, v = ev.target.value;
     if (k === 'logout-wipe') { ui.login.wipe = !!ev.target.checked; return; }
+    if (k === 'pj-task') { const id = ev.target.dataset.id; if (ev.target.checked) st.projet.done[id] = today(); else delete st.projet.done[id]; save(); renderView(); return; }
+    if (k === 'pj-bpm') { const n = Math.round(Number(v)); if (v === '' || !n) delete st.projet.bpm[ev.target.dataset.id]; else st.projet.bpm[ev.target.dataset.id] = Math.max(30, Math.min(240, n)); save(); renderView(); return; }
+    if (k === 'pj-target') { const n = Math.round(Number(v)); if (n >= 60 && n <= 200) { st.projet.target = n; save(); } renderView(); return; }
+    if (k === 'pj-start') { if (/^d{4}-d{2}-d{2}$/.test(v) && v <= today()) { st.projet.start = v; ui.pjWeek = null; save(); } renderView(); return; }
     if (k === 'fb-root') { ui.fb.root = Number(v); ui.check = null; render(); }
     else if (k === 'fb-scale') { ui.fb.scale = v; ui.check = null; render(); }
     else if (k === 'bpm-exo') { ui.bpmExo = v; render(); }

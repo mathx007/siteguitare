@@ -42,3 +42,13 @@ test('chaque clé enregistrée dans le navigateur figure dans le tableau de cook
   assert.ok(keys.size >= 4, 'clés introuvables : ' + [...keys].join(', '));
   for (const k of keys) assert.ok(cookies.includes(`<code>${k}</code>`), `${k} absent de cookies.html`);
 });
+test('le plan du morceau du moment : 8 semaines, sections et accords cohérents', () => {
+  const c = {}; vm.createContext(c);
+  vm.runInContext(fs.readFileSync(__dirname + '/../js/data.js', 'utf8') + '\n;this.PROJET = PROJET;', c);
+  const P = c.PROJET;
+  assert.strictEqual(P.weeks.length, 8);
+  for (const w of P.weeks) { assert.ok(w.tasks.length >= 3 && w.test && w.pct > 0 && w.pct <= 100, w.t); }
+  assert.strictEqual(new Set(P.sections.map((s) => s.id)).size, P.sections.length);
+  for (const ch of P.chords) assert.match(ch.f, /^[x0-9]{6}$/, ch.n);
+  for (const t of P.techniques) assert.ok(fs.existsSync(__dirname + '/../assets/emoji/' + t.e + '.svg'), t.e);
+});

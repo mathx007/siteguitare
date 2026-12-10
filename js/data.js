@@ -613,7 +613,75 @@ const INTERVALS = [
   { st: 11, n: 'Septième majeure' }, { st: 12, n: 'Octave' },
 ];
 
-const Data = { BRANCHES, PALIERS, EXOS, EXO_ROTATION, WHY, IMPRO_POOL, STEPS_SONG, STEPS_EAR, PASSES_NEEDED, PASSES_PER_DAY, RARITY, SONGS, MINI_BOSSES, FIRST_BOSS, BONUS, BONUS_RAR, DROP, XP, TIER, TROPHIES, INTERVALS };
+/* Morceau du moment : plan d'apprentissage sur 8 semaines, d'après la leçon vidéo d'Andy Hillier.
+   Tout est décrit avec nos mots : aucune tablature ni parole n'est reproduite (la tablature d'Andy est sur son Patreon, payante).
+   Tempos des semaines en pourcentage du tempo cible, réglable dans la page. */
+const PROJET = {
+  id: 'devil', t: 'The Devil Wears a Suit and Tie', a: 'Colter Wall', album: 'Imaginary Appalachia, 2015',
+  video: { url: 'https://www.youtube.com/watch?v=RjEJJ2TxmlY', by: 'Andy Hillier', len: '16 min 35' },
+  cover: 'https://youtu.be/BtFDYyjAKlY',
+  target: 127,
+  fiche: [
+    ['Accordage', 'Standard : Mi La Ré Sol Si Mi.'],
+    ['Capo', 'Case 4, comme dans la vidéo. Pour jouer avec le disque, mets-le en case 2 : les doigtés ne changent pas.'],
+    ['Tonalité', 'Formes de Mi mineur. Capo en case 4, ça sonne en Sol dièse mineur ; le disque est en Fa dièse mineur.'],
+    ['Tempo', 'Environ 127 battements par minute sur le disque, joué de façon souple. C\'est la cible par défaut, modifiable plus bas.'],
+    ['Main droite', 'Aux doigts. Le pouce prend les basses (cordes de Mi grave, La et Ré), les autres doigts les cordes aiguës. Un onglet de pouce est possible, pas obligatoire.'],
+    ['Style', 'Folk et country-blues : basse régulière au pouce, petits tirés « faux » qui désaccordent la note, accords grattés aux fins de phrase.'],
+  ],
+  /* Cases de la corde grave à la plus aiguë : x = corde non jouée, 0 = à vide. */
+  chords: [
+    { n: 'Mi mineur', s: 'Em', f: '022000', tip: 'L\'accord de base : le pouce alterne entre Mi grave à vide et la case 2 de Ré.' },
+    { n: 'Do, basse alternée', s: 'C', f: 'x32013', tip: 'L\'annulaire saute de la case 3 de La à la case 3 de Mi grave pour alterner les basses. L\'auriculaire tient la case 3 de Mi aigu.' },
+    { n: 'La mineur', s: 'Am', f: 'x02210', tip: 'Refrain et fin de l\'intro. Majeur sur Ré, annulaire sur Sol, index sur Si.' },
+    { n: 'La 7', s: 'A7', f: 'x02223', tip: 'Dans la dernière ligne de l\'intro : cases 2 de Ré, Sol et Si, et case 3 de Mi aigu.' },
+    { n: 'Si 7', s: 'B7', f: 'x21202', tip: 'Index sur Ré case 1, majeur sur La case 2, annulaire sur Sol case 2, auriculaire sur Mi aigu case 2.' },
+  ],
+  techniques: [
+    { n: 'Le pouce indépendant', e: 'flexed-biceps', how: 'Le pouce joue les basses sur chaque temps, sans jamais s\'arrêter, pendant que les autres doigts placent les notes aiguës entre les temps. C\'est lui qui tient le tempo.', drill: 'Couplet au pouce seul pendant 1 minute, puis ajoute une seule note aiguë par mesure.' },
+    { n: 'Le petit tiré « faux »', e: 'cyclone', how: 'Sur la case 3 de Mi aigu ou de Sol, pousse la corde juste assez pour désaccorder la note (un quart de ton), sans atteindre la note suivante. C\'est la couleur blues du morceau.', drill: '10 tirés lents en comparant avec la vidéo : si tu entends nettement une nouvelle note, tu as trop tiré.' },
+    { n: 'Le hammer-on sur Si', e: 'hammer', how: 'Corde de Si jouée à vide, puis le doigt frappe la case 3 sans repincer la corde. La deuxième note doit sonner aussi fort que la première.', drill: '20 hammer-ons d\'affilée, en visant le même volume pour les deux notes.' },
+    { n: 'Le glissé sur La', e: 'water-wave', how: 'Case 2 de La, puis glisse vers la case 3 en gardant la pression : on n\'entend qu\'une attaque et deux notes.', drill: 'Glisse 2 → 3 puis enchaîne directement l\'accord de Do, 10 fois.' },
+    { n: 'La descente en pull-offs', e: 'mountain', how: 'À la fin de l\'intro, les basses descendent : case 2, case 1, puis corde à vide sur Ré, puis la même chose sur La, en tirant légèrement chaque doigt vers le bas pour faire sonner la note suivante.', drill: 'La descente seule au métronome, très lentement, jusqu\'à ce que les 6 notes aient le même volume.' },
+    { n: 'Le grattage sur Si 7', e: 'high-voltage', how: 'À la fin du refrain, tu passes du picking au grattage : bas, haut, bas, haut, bas, bas. Le passage doit se faire sans perdre le tempo.', drill: 'Alterne 2 mesures de picking sur Mi mineur et 1 mesure de grattage sur Si 7, 5 fois sans t\'arrêter.' },
+  ],
+  sections: [
+    { id: 'i1', n: 'Intro, ligne 1', m: 'mesures 1 à 4', d: 3, what: 'Le riff signature sur Mi mineur, avec tirés et hammer-on sur Si, puis deux mesures en forme de Do avec un glissé sur La.', trap: 'La note entre parenthèses de la mesure 2 se laisse sonner : on ne la rejoue pas.' },
+    { id: 'i2', n: 'Intro, ligne 2', m: 'mesures 5 à 8', d: 2, what: 'La même ligne, avec deux différences : la dernière note de la mesure 6 passe sur la corde de Ré, et la mesure 8 saute une note.', trap: 'Ne pas jouer la ligne 1 en pilote automatique : repère les deux différences avant de jouer.' },
+    { id: 'i3', n: 'Intro, ligne 3', m: 'mesures 9 à 12', d: 3, what: 'Le riff revient avec deux cordes pincées ensemble (Sol tiré et Si à vide), un glissé sur La, puis La mineur à la mesure 12.', trap: 'Pince Sol et Si en même temps ; le tiré reste léger pour que le Si sonne juste.' },
+    { id: 'i4', n: 'Intro, ligne 4', m: 'mesures 13 à 17', d: 4, what: 'Mi mineur, La 7 et Si 7 grattés, puis la descente de basses en pull-offs sur Ré et La, qui retombe sur Mi mineur.', trap: 'La descente : Andy lui-même dit l\'avoir ratée dans sa reprise. Travaille-la seule au métronome.' },
+    { id: 'c', n: 'Couplet', m: 'à partir de la mesure 18', d: 2, what: 'Le passage le plus simple : basse de Mi grave et notes sur Ré et La, puis la forme de Do à basse alternée. La ligne se répète ; la troisième ligne change deux mesures (25 et 26).', trap: 'Garder le pouce régulier pendant les changements d\'accord.' },
+    { id: 'pre', n: 'Retour avant le refrain', m: 'comme la ligne 4 de l\'intro', d: 3, what: 'Accords grattés et descente de basses, repris de la fin de l\'intro.', trap: 'Enchaîner depuis le couplet sans temps mort.' },
+    { id: 'r', n: 'Refrain', m: '2 lignes', d: 2, what: 'Ligne 1 : La mineur puis Mi mineur en « boum-tchak » (la basse, puis l\'accord), deux fois. Ligne 2 : La mineur, Mi mineur, puis Si 7 gratté.', trap: 'Le passage au grattage sur Si 7, puis le retour au picking.' },
+    { id: 's', n: 'Breakdown solo', m: 'après le refrain', d: 4, what: 'Le passage bluesy : Mi grave à vide en pédale, Mi aigu case 3 et Si à vide, hammer-on sur Si, tirés sur Sol et sur Mi aigu en case 3, deux accords de Mi mineur, puis Mi grave à vide pour finir.', trap: 'Les tirés font un quart de ton, pas un demi-ton : écoute la vidéo au ralenti (vitesse 0,75).' },
+    { id: 'full', n: 'Le morceau entier', m: 'version d\'Andy', d: 5, what: 'Intro, couplet, retour, refrain, breakdown, puis de nouveau le couplet pour finir, comme dans sa reprise.', trap: 'Les transitions et l\'endurance : c\'est là que se joue la perfection.' },
+  ],
+  routine: [
+    ['3 min', 'Échauffement : pouce seul sur Mi mineur, puis 10 tirés et 10 hammer-ons.'],
+    ['15 à 20 min', 'Le travail de la semaine, au métronome, au tempo indiqué.'],
+    ['5 min', 'Révision : rejoue une partie déjà acquise, au tempo atteint.'],
+    ['1 min', 'Note ton tempo propre dans le tableau des sections.'],
+  ],
+  rules: [
+    'Règle des trois : trois passages sans faute à un tempo avant de monter de 4 bpm. Une faute, tu redescends de 4.',
+    'Lent et propre vaut mieux que rapide et sale : une erreur répétée devient une habitude.',
+    'Isole le passage qui coince (2 mesures), puis rajoute une mesure avant et une après pour le recoller.',
+    'Enregistre-toi chaque semaine avec ton téléphone : on n\'entend pas ses défauts en jouant.',
+    'Un jour sans guitare par semaine, ça va. Deux jours de suite, la main oublie.',
+  ],
+  weeks: [
+    { t: 'Mise en place', pct: 50, goal: 'Les accords, le capo et le pouce indépendant.', tasks: ['Accorder, poser le capo en case 4 et regarder la vidéo jusqu\'à la fin de l\'intro sans jouer', 'Les 5 accords : 1 minute par enchaînement (Mi mineur → Do → La mineur → La 7 → Si 7)', 'Pouce seul sur le motif du couplet, 5 minutes par jour', 'Hammer-on sur Si et petit tiré : 20 de chaque par jour'], test: 'Le couplet deux fois de suite, pouce régulier, sans arrêt.' },
+    { t: 'Couplet et refrain', pct: 55, goal: 'Le cœur du morceau, joué lentement mais en entier.', tasks: ['Couplet complet, y compris la variante des mesures 25 et 26', 'Refrain : le « boum-tchak » de la ligne 1', 'Refrain : le grattage bas haut bas haut bas bas sur Si 7', 'Enchaîner couplet puis refrain sans s\'arrêter'], test: 'Couplet puis refrain, sans arrêt ni faute, au tempo de la semaine.' },
+    { t: 'Intro, lignes 1 et 2', pct: 50, goal: 'Le riff signature, avec ses tirés et son hammer-on.', tasks: ['Ligne 1 mesure par mesure avec la vidéo, puis les 4 mesures enchaînées', 'Le glissé de La 2 vers 3 et la forme de Do', 'Ligne 2 : repérer les deux différences avec la ligne 1', 'Lignes 1 et 2 enchaînées, 5 fois de suite'], test: 'Lignes 1 et 2 trois fois de suite sans faute.' },
+    { t: 'Intro, lignes 3 et 4', pct: 50, goal: 'La fin de l\'intro et sa descente en pull-offs.', tasks: ['Ligne 3 : la double note Sol tiré et Si à vide', 'Ligne 4 : Mi mineur, La 7 et Si 7 grattés', 'La descente en pull-offs, seule, 5 minutes par jour', 'L\'intro entière, des mesures 1 à 17'], test: 'L\'intro complète sans faute, deux fois de suite.' },
+    { t: 'Breakdown solo', pct: 60, goal: 'Le passage blues et ses tirés au quart de ton.', tasks: ['Le breakdown par blocs de 2 mesures, avec la vidéo', 'Les tirés comparés à la vidéo en vitesse 0,75', 'Breakdown enchaîné après le refrain', 'Révision : intro au tempo de la semaine'], test: 'Refrain puis breakdown sans arrêt, tirés justes.' },
+    { t: 'Assemblage', pct: 70, goal: 'Tout le morceau d\'un bout à l\'autre, sans arrêt.', tasks: ['Le morceau entier une fois par jour, même avec des fautes', 'Isoler les 2 transitions qui coincent le plus', 'Le retour avant le refrain enchaîné depuis le couplet', 'Noter tous les tempos propres dans le tableau'], test: 'Le morceau entier sans s\'arrêter, au tempo de la semaine.' },
+    { t: 'Vitesse et son', pct: 90, goal: 'Monter vers le tempo du disque et soigner le son.', tasks: ['Monter de 4 bpm à chaque fois que la règle des trois est validée', 'Équilibrer les volumes : basses régulières, mélodie un peu plus forte', 'S\'enregistrer en entier et noter 3 défauts', 'Corriger les 3 défauts, un par jour'], test: 'Le morceau entier au tempo de la semaine, enregistré et réécouté.' },
+    { t: 'Perfection', pct: 100, goal: 'Le morceau au tempo, sans faute, avec ton propre feeling.', tasks: ['Jouer avec le disque, capo en case 2', 'Jouer avec la reprise d\'Andy, capo en case 4', 'Nuances : couplet plus doux, refrain plus appuyé', 'Trois prises complètes enregistrées, garder la meilleure'], test: 'Trois versions complètes sans faute au tempo cible, dont une avec le disque.' },
+  ],
+};
+
+const Data = { PROJET, BRANCHES, PALIERS, EXOS, EXO_ROTATION, WHY, IMPRO_POOL, STEPS_SONG, STEPS_EAR, PASSES_NEEDED, PASSES_PER_DAY, RARITY, SONGS, MINI_BOSSES, FIRST_BOSS, BONUS, BONUS_RAR, DROP, XP, TIER, TROPHIES, INTERVALS };
 if (typeof module !== 'undefined' && module.exports) module.exports = Data;
 
 /* Dossier Wikimedia de chaque illustration (2 premiers caractères du MD5 du nom de fichier) : permet de charger
